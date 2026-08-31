@@ -23,11 +23,11 @@ class SubjectiveWebTelegramChannelDiscoveryDataSource(SubjectiveDataSource):
 
     @classmethod
     def request_schema(cls):
-        return {"query": {"type": "text", "label": "Search Query"}, "html": {"type": "textarea", "label": "Injected Search HTML"}}
+        return {"query": {"type": "text", "label": "Search Query"}, "html": {"type": "textarea", "label": "Injected Search HTML"}, "messages": {"type": "array", "label": "Injected Historical Messages"}, "history_limit": {"type": "int", "label": "Messages Per Channel"}}
 
     @classmethod
     def output_schema(cls):
-        return {"channels": {"type": "array", "label": "Telegram Channels"}, "urls": {"type": "array", "label": "Channel URLs"}, "error": {"type": "text", "label": "Error"}}
+        return {"channels": {"type": "array", "label": "Telegram Channels"}, "urls": {"type": "array", "label": "Channel URLs"}, "messages": {"type": "array", "label": "Injected Historical Messages"}, "history_limit": {"type": "int", "label": "Messages Per Channel"}, "error": {"type": "text", "label": "Error"}}
 
     @classmethod
     def icon(cls):
@@ -44,6 +44,6 @@ class SubjectiveWebTelegramChannelDiscoveryDataSource(SubjectiveDataSource):
                 with urllib.request.urlopen(http_request, timeout=float(self._connection.get("timeout_sec", 10))) as response:
                     html = response.read().decode("utf-8", "replace")
             channels = list(dict.fromkeys(match.group(1) for match in CHANNEL_RE.finditer(str(html))))
-            return {"channels": channels, "urls": [f"https://t.me/{channel}" for channel in channels], "error": ""}
+            return {"channels": channels, "urls": [f"https://t.me/{channel}" for channel in channels], "messages": list(request.get("messages") or []), "history_limit": int(request.get("history_limit") or 100), "error": ""}
         except Exception as exc:
-            return {"channels": [], "urls": [], "error": str(exc)}
+            return {"channels": [], "urls": [], "messages": list(request.get("messages") or []), "history_limit": int(request.get("history_limit") or 100), "error": str(exc)}
